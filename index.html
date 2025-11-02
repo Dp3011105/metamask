@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Ví MetaMask</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link rel="icon" type="image/png" href="metamask-fox.svg">
+
+    <style>
+        :root {
+            --primary: #bb86fc;
+            --accent: #03dac6;
+            --dark: #000000;
+            --darker: #121212;
+            --light: #e0e0e0;
+            --gray: #b0b0b0;
+            --danger: #ff6b6b;
+            --card-bg: #1a1a1a;
+            --card-border: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .main-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--card-border);
+        }
+        
+        @media (max-width: 768px) {
+            .main-card { 
+                padding: 20px; 
+                margin: 10px; 
+                border-radius: 8px; 
+            }
+            h1 { font-size: 1.6rem; }
+        }
+        
+        .warning-banner {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .warning-banner i {
+            color: var(--danger);
+            font-size: 1.2rem;
+        }
+        
+        .status {
+            font-size: 1rem;
+            margin: 20px 0;
+            color: var(--accent);
+            font-weight: 500;
+            text-align: center;
+            padding: 15px;
+            background: rgba(3, 218, 198, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(3, 218, 198, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1 1 140px;
+            min-width: 140px;
+            max-width: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #00bfa5;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #9f67d9;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover:not(:disabled) {
+            background: rgba(187, 134, 252, 0.1);
+        }
+        
+        #loading {
+            display: none;
+            margin: 20px 0;
+            font-weight: 500;
+            color: var(--primary);
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(187, 134, 252, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        #seedPhrase {
+            display: none;
+            background: #000;
+            color: var(--accent);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            word-break: break-all;
+            border: 1px solid var(--accent);
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .seed-text {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .seed-hidden { 
+            filter: blur(4px); 
+            user-select: none; 
+        }
+        
+        .seed-visible { 
+            filter: none; 
+        }
+        
+        .action-btn {
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-btn:hover { 
+            background: #9f67d9; 
+        }
+        
+        .delete-btn {
+            background: var(--danger);
+            color: #fff;
+        }
+        
+        .delete-btn:hover { 
+            background: #e55a5a; 
+        }
+        
+        #historySection {
+            display: none;
+            background: #000;
+            color: var(--light);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid var(--primary);
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .history-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        #historyList { 
+            list-style: none; 
+            margin-top: 12px; 
+        }
+        
+        #historyList li {
+            margin-bottom: 12px;
+            padding: 8px;
+            background: var(--darker);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .clear-all-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .countdown {
+            display: none;
+            font-size: 1.1rem;
+            color: var(--danger);
+            font-weight: 500;
+            margin: 15px 0;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 107, 107, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 107, 107, 0.2);
+        }
+        
+        #skipButton {
+            display: none;
+            background: var(--primary);
+            color: #000;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .guide {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--card-border);
+        }
+        
+        @media (max-width: 768px) { 
+            .guide { 
+                padding: 20px; 
+                margin: 15px 0; 
+            } 
+        }
+        
+        h2 { 
+            color: var(--primary); 
+            margin-bottom: 15px; 
+            font-size: 1.6rem; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            color: var(--accent);
+        }
+        
+        ol { 
+            padding-left: 20px; 
+        }
+        
+        li { 
+            margin-bottom: 20px; 
+            font-size: 1rem; 
+            line-height: 1.7;
+        }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: #000;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid #444;
+        }
+        
+        @media (max-width: 768px) { 
+            li { 
+                font-size: 0.9rem; 
+            } 
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0; 
+            top: 0;
+            width: 100%; 
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            padding-top: 60px;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            margin: 5% auto;
+            padding: 20px;
+            border: 1px solid var(--primary);
+            width: 90%;
+            max-width: 700px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .close {
+            color: var(--gray);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover { 
+            color: var(--accent); 
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: -400px;
+            background: #333;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .toast.show { 
+            right: 20px; 
+        }
+        
+        .toast.success { 
+            border-left: 4px solid var(--accent); 
+        }
+        
+        .toast.error { 
+            border-left: 4px solid var(--danger); 
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--card-border);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Random Ví MetaMask</h1>
+            <p class="subtitle">Công cụ tạo seed phrase ngẫu nhiên theo chuẩn BIP-39</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="main-card">
+            <div class="warning-banner">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <strong>Lưu ý:</strong> Chỉ rút tiền nếu có. Không nạp vào vì bạn không phải chủ thật sự.
+                </div>
+            </div>
+
+            <div class="status" id="status">Bạn đã sử dụng: <strong>0</strong>/3 lần</div>
+
+            <div class="button-group">
+                <button id="buyButton" class="btn-primary">
+                    <i class="fas fa-key"></i> Lấy Ví
+                </button>
+                <button id="historyButton" class="btn-outline">
+                    <i class="fas fa-history"></i> Lịch Sử
+                </button>
+                <button id="metamaskButton">
+                    <i class="fas fa-wallet"></i> MetaMask
+                </button>
+                <button id="whyButton" class="btn-outline">
+                    <i class="fas fa-question-circle"></i> Kiếm Tiền?
+                </button>
+            </div>
+
+            <div id="loading">
+                <div class="loading-spinner"></div>
+                <p>Đang kiểm tra bảo mật...</p>
+            </div>
+
+            <!-- Seed Phrase Output -->
+            <div id="seedPhrase">
+                <span id="seedText" class="seed-text seed-hidden"></span>
+                <button class="action-btn" id="toggleSeed">
+                    <i class="fas fa-eye"></i> Hiện
+                </button>
+                <button class="action-btn" id="copySeed">
+                    <i class="fas fa-copy"></i> Sao chép
+                </button>
+            </div>
+
+            <!-- History Section -->
+            <div id="historySection">
+                <div class="history-header">
+                    <div class="history-title">Danh Sách Mã Đã Tìm Thấy</div>
+                </div>
+                <ul id="historyList"></ul>
+                <button class="clear-all-btn" id="clearHistory">
+                    <i class="fas fa-trash"></i> Xóa Toàn Bộ Lịch Sử
+                </button>
+            </div>
+
+            <div class="countdown" id="countdown"></div>
+            <button id="skipButton">
+                <i class="fas fa-forward"></i> Click để bỏ qua 15 phút
+            </button>
+        </div>
+
+        <!-- Guide -->
+        <div class="guide">
+            <h2><i class="fas fa-book"></i> Hướng Dẫn Import Ví</h2>
+            <ol>
+                <li>
+                    <span class="step-number">1</span>
+                    Tải MetaMask từ <a href="https://metamask.io/download/" target="_blank" style="color: var(--accent);">metamask.io</a>.
+                    <img src="https://www.coindesk.com/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Fs3y3vcno%2Fproduction%2Ff9dd7f898af1d65e69ab84b9bac55252911a0047-1999x1080.png%3Fauto%3Dformat&w=3840&q=75" alt="Tải MetaMask">
+                </li>
+                <li>
+                    <span class="step-number">2</span>
+                    Mở → Chọn "Import wallet".
+                    <img src="https://i.ytimg.com/vi/f0B4tAoGNwE/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLC4K-5YGxsNLvh1-vNJvz1_2ofeRQ" alt="Import">
+                </li>
+                <li>
+                    <span class="step-number">3</span>
+                    Nhập 12 từ seed.
+                    <img src="https://trustwallet.com/_next/image?url=https%3A%2F%2Fstrapi-cdn.trustwallet.com%2Fimport_metamask_wallet_to_new_trust_wallet_2_1151bd850b.png&w=3840&q=75" alt="Nhập seed">
+                </li>
+                <li>
+                    <span class="step-number">4</span>
+                    Tạo mật khẩu → Hoàn tất!
+                    <img src="https://i.ytimg.com/vi/n11Wi1MPL8k/maxresdefault.jpg" alt="Hoàn tất">
+                </li>
+            </ol>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Công cụ này chỉ dành cho mục đích giáo dục. Sử dụng có trách nhiệm.</p>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle" id="toastIcon"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Why Modal -->
+    <div id="whyModal" class="modal">
+        <div class="modal-content">
+            <span class="close">×</span>
+            <h2><i class="fas fa-cogs"></i> Tại sao có thể kiếm tiền từ ví này?</h2>
+            <p>Tất cả ví trên thế giới được tạo từ <strong>2048 từ BIP39</strong>.</p>
+            <p>Trang web tạo <strong>1 ví ngẫu nhiên</strong> → bạn import để kiểm tra.</p>
+            <p>Nếu ví đó <strong>từng có người dùng và còn coin</strong> → bạn có thể rút về ví mình.</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                <img src="https://static.learnmeabitcoin.com/technical/keys/hd-wallets/mnemonic-seed/mnemonic-to-seed.gif" alt="BIP39">
+                <img src="https://static.learnmeabitcoin.com/diagrams/png/hd-wallets-mnemonic-seed-validate-mnemonic.png" alt="Xác thực">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Giữ nguyên toàn bộ JavaScript từ code gốc
+        let wordList = [];
+        let ads = [];
+
+        // Load wordlist & QC.json
+        async function loadWordList() {
+            try {
+                const response = await fetch('words.txt');
+                const text = await response.text();
+                wordList = text.trim().split('\n').map(w => w.trim());
+                if (wordList.length !== 2048) throw new Error('Wordlist lỗi!');
+            } catch (err) {
+                showToast('Lỗi load words.txt', 'error');
+            }
+        }
+
+        async function loadAds() {
+            try {
+                const response = await fetch('QC.json');
+                ads = await response.json();
+            } catch (err) {
+                showToast('Lỗi load QC.json', 'error');
+            }
+        }
+
+        // Generate BIP-39
+        async function generateMnemonic() {
+            const entropy = crypto.getRandomValues(new Uint8Array(16));
+            const bits = Array.from(entropy).map(b => b.toString(2).padStart(8, '0')).join('');
+            const hash = await crypto.subtle.digest('SHA-256', entropy);
+            const hashBits = Array.from(new Uint8Array(hash))[0].toString(2).padStart(8, '0').slice(0, 4);
+            const allBits = bits + hashBits;
+            const chunks = allBits.match(/.{11}/g);
+            return chunks.map(c => wordList[parseInt(c, 2)]).join(' ');
+        }
+
+        // LocalStorage
+        const LIMIT = 3, COOLDOWN = 15*60*1000, DATA_KEY = 'metamask_gen', SEEDS_KEY = 'metamask_seeds';
+        function getData() { const d = localStorage.getItem(DATA_KEY); return d ? JSON.parse(d) : {count:0, lastReset:Date.now()}; }
+        function saveData(d) { localStorage.setItem(DATA_KEY, JSON.stringify(d)); }
+        function getSeeds() { const s = localStorage.getItem(SEEDS_KEY); return s ? JSON.parse(s) : []; }
+        function saveSeed(s) { const seeds = getSeeds(); seeds.push(s); localStorage.setItem(SEEDS_KEY, JSON.stringify(seeds)); }
+        function removeSeed(idx) { let seeds = getSeeds(); seeds.splice(idx, 1); localStorage.setItem(SEEDS_KEY, JSON.stringify(seeds)); displayHistory(); }
+        function clearSeeds() { localStorage.removeItem(SEEDS_KEY); displayHistory(); }
+
+        function updateStatus() {
+            const data = getData();
+            const now = Date.now();
+            if (now - data.lastReset >= COOLDOWN) { data.count = 0; data.lastReset = now; saveData(data); }
+            document.getElementById('status').innerHTML = `Bạn đã sử dụng: <strong>${data.count}</strong>/${LIMIT} lần`;
+            const btn = document.getElementById('buyButton');
+            const cd = document.getElementById('countdown');
+            const skipBtn = document.getElementById('skipButton');
+            if (data.count >= LIMIT) {
+                btn.disabled = true;
+                skipBtn.style.display = 'block';
+                const remaining = COOLDOWN - (now - data.lastReset);
+                startCountdown(remaining);
+            } else {
+                btn.disabled = false;
+                cd.style.display = 'none';
+                skipBtn.style.display = 'none';
+            }
+        }
+
+        function startCountdown(ms) {
+            const el = document.getElementById('countdown');
+            el.style.display = 'block';
+            let iv = setInterval(() => {
+                const s = Math.ceil(ms/1000);
+                el.textContent = `Chờ ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}...`;
+                ms -= 1000;
+                if (ms <= 0) { clearInterval(iv); updateStatus(); }
+            }, 1000);
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast'), m = document.getElementById('toastMessage'), i = document.getElementById('toastIcon');
+            m.textContent = msg; 
+            t.className = `toast ${type} show`;
+            
+            // Set icon based on type
+            if (type === 'success') {
+                i.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                i.className = 'fas fa-exclamation-circle';
+            }
+            
+            setTimeout(() => t.classList.remove('show'), 4000);
+        }
+
+        function toggleVisibility(el, btn) {
+            if (el.classList.contains('seed-hidden')) {
+                el.classList.remove('seed-hidden'); 
+                el.classList.add('seed-visible');
+                btn.innerHTML = '<i class="fas fa-eye-slash"></i> Ẩn';
+            } else {
+                el.classList.add('seed-hidden'); 
+                el.classList.remove('seed-visible');
+                btn.innerHTML = '<i class="fas fa-eye"></i> Hiện';
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Đã sao chép seed phrase!', 'success');
+            }).catch(() => {
+                showToast('Sao chép thất bại', 'error');
+            });
+        }
+
+        function displayHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            getSeeds().forEach((seed, i) => {
+                const li = document.createElement('li');
+                const span = document.createElement('span'); 
+                span.textContent = seed; 
+                span.className = 'seed-text seed-hidden';
+                
+                const showBtn = document.createElement('button'); 
+                showBtn.className = 'action-btn'; 
+                showBtn.innerHTML = '<i class="fas fa-eye"></i> Hiện';
+                showBtn.onclick = () => toggleVisibility(span, showBtn);
+                
+                const copyBtn = document.createElement('button'); 
+                copyBtn.className = 'action-btn'; 
+                copyBtn.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
+                copyBtn.onclick = () => copyToClipboard(seed);
+                
+                const delBtn = document.createElement('button'); 
+                delBtn.className = 'action-btn delete-btn'; 
+                delBtn.innerHTML = '<i class="fas fa-trash"></i> Xóa';
+                delBtn.onclick = () => { removeSeed(i); showToast('Đã xóa mục', 'success'); };
+                
+                li.append(span, showBtn, copyBtn, delBtn);
+                list.appendChild(li);
+            });
+        }
+
+        // Lấy Ví
+        document.getElementById('buyButton').addEventListener('click', async () => {
+            if (wordList.length === 0) await loadWordList();
+            const data = getData();
+            if (data.count >= LIMIT) return;
+
+            const loading = document.getElementById('loading');
+            const seedDiv = document.getElementById('seedPhrase');
+            const seedText = document.getElementById('seedText');
+            const toggleSeed = document.getElementById('toggleSeed');
+            const copySeed = document.getElementById('copySeed');
+
+            document.getElementById('buyButton').disabled = true;
+            loading.style.display = 'block';
+            seedDiv.style.display = 'none';
+
+            setTimeout(async () => {
+                const seed = await generateMnemonic();
+                seedText.textContent = seed;
+                seedText.classList.add('seed-hidden');
+                toggleSeed.onclick = () => toggleVisibility(seedText, toggleSeed);
+                copySeed.onclick = () => copyToClipboard(seed);
+                seedDiv.style.display = 'flex';
+                loading.style.display = 'none';
+                saveSeed(seed);
+                data.count++; data.lastReset = Date.now(); saveData(data);
+                updateStatus();
+                showToast('Tạo ví thành công!', 'success');
+            }, 5000);
+        });
+
+        // Lịch sử
+        document.getElementById('historyButton').addEventListener('click', () => {
+            const sec = document.getElementById('historySection');
+            sec.style.display = sec.style.display === 'block' ? 'none' : 'block';
+            if (sec.style.display === 'block') displayHistory();
+        });
+
+        // Xóa toàn bộ
+        document.getElementById('clearHistory').addEventListener('click', () => {
+            if (confirm('Xóa toàn bộ lịch sử?')) {
+                clearSeeds();
+                showToast('Đã xóa toàn bộ lịch sử', 'success');
+            }
+        });
+
+        // Bỏ qua 15 phút
+        document.getElementById('skipButton').addEventListener('click', () => {
+            if (ads.length === 0) {
+                showToast('Không có quảng cáo để bỏ qua', 'error');
+                return;
+            }
+            const link = ads[Math.floor(Math.random() * ads.length)];
+            window.open(link, '_blank');
+            const data = getData();
+            const now = Date.now();
+            data.lastReset = now - (COOLDOWN - 3000);
+            saveData(data);
+            startCountdown(3000);
+            showToast('Đã bỏ qua, chờ 3 giây...', 'success');
+        });
+
+        // MetaMask
+        function isMobile() { return /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent); }
+        document.getElementById('metamaskButton').addEventListener('click', () => {
+            if (isMobile()) {
+                const ua = navigator.userAgent;
+                const url = ua.includes('Android') ? 'https://play.google.com/store/apps/details?id=io.metamask' :
+                            ua.includes('iPhone') ? 'https://apps.apple.com/app/metamask/id1438144202' : 'https://metamask.io/download/';
+                location.href = 'metamask://';
+                setTimeout(() => location.href = url, 2000);
+            } else {
+                open('https://metamask.io/', '_blank');
+            }
+        });
+
+        // Modal Why
+        const modal = document.getElementById('whyModal');
+        document.getElementById('whyButton').onclick = () => modal.style.display = 'block';
+        document.querySelector('.close').onclick = () => modal.style.display = 'none';
+        window.onclick = e => { if (e.target === modal) modal.style.display = 'none'; };
+
+        // Init
+        window.onload = () => {
+            Promise.all([loadWordList(), loadAds()]).then(() => {
+                updateStatus();
+                setInterval(updateStatus, 1000);
+            });
+        };
+    </script>
+</body>
+</html>
